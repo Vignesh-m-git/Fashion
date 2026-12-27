@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.cache/
+*.log
+.DS_Store
+.idea/
+.vscode/
+# Build intermediates (bundle report, raw GLB)
+build/.gen/
+build/.raw/

@@ -1,0 +1,169 @@
+/* ============================================================
+   Components · swatches · chips · dividers · marquee · notices
+   ============================================================ */
+
+/* Decorative art swatch used for collection / editorial cards.
+   Real photography replaces these once supplied by the atelier. */
+.swatch {
+  position: relative;
+  background-size: cover;
+  background-position: center;
+}
+.swatch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 120% at 25% 15%, rgba(255,255,255,0.35), transparent 55%),
+    repeating-linear-gradient(45deg, rgba(255,255,255,0.05) 0 2px, transparent 2px 18px);
+  mix-blend-mode: soft-light;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: var(--step--1);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--burgundy);
+  background: color-mix(in srgb, var(--gold) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  font-size: var(--step--1);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+  padding: 6px 14px;
+  border-radius: var(--r-pill);
+}
+
+.price-note {
+  font-size: var(--step--1);
+  color: var(--ink-mute);
+  max-width: 52ch;
+}
+
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line), transparent);
+  border: 0;
+  margin-block: clamp(40px, 6vw, 90px);
+}
+
+/* Marquee strip used between sections for editorial rhythm */
+.marquee {
+  overflow: hidden;
+  border-block: 1px solid var(--line-soft);
+  padding-block: 22px;
+  background: var(--ivory-2);
+  white-space: nowrap;
+}
+.marquee__track {
+  display: inline-flex;
+  gap: 3rem;
+  align-items: center;
+  animation: marquee 28s linear infinite;
+  will-change: transform;
+}
+.marquee span {
+  font-family: var(--ff-display);
+  font-style: italic;
+  font-size: var(--step-2);
+  color: var(--ink-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 3rem;
+}
+.marquee span::after { content: '✦'; color: var(--gold); }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* No-JS / no-WebGL notices */
+.notice {
+  font-size: var(--step--1);
+  color: var(--ink-mute);
+  background: color-mix(in srgb, var(--gold) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold) 32%, transparent);
+  padding: 10px 16px;
+  border-radius: var(--r-pill);
+  display: inline-flex;
+  gap: 0.6em;
+  align-items: center;
+}
+
+noscript .notice {
+  position: fixed;
+  inset: auto 16px 16px 16px;
+  z-index: 300;
+}
+
+/* Icon helper */
+.icon { width: 1em; height: 1em; display: inline-block; vertical-align: -0.12em; fill: none; stroke: currentColor; stroke-width: 1.6; }
+
+/* ---------- Product & collection cards ---------- */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(18px, 2.4vw, 30px);
+  margin-top: clamp(28px, 4vw, 52px);
+}
+.card {
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--paper);
+  border: 1px solid var(--line-soft);
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+.card__link { display: block; height: 100%; }
+.card__media { aspect-ratio: 4 / 5; overflow: hidden; background: var(--ivory-2); }
+.card__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.1s var(--ease); }
+.card:hover .card__media img { transform: scale(1.04); }
+.card__body { padding: 20px 22px 24px; display: grid; gap: 0.4rem; }
+.card__eyebrow { font-size: 0.66rem; }
+.card__title { font-size: var(--step-1); }
+.card__price { font-size: var(--step--1); color: var(--ink-mute); letter-spacing: 0.04em; }
+
+/* Collection cards: image fills media box */
+.coll-card__link-block { display: block; color: inherit; }
+.coll-card__media img,
+.editorial-card img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Product picker pills */
+.picker { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.4rem; }
+.picker .pill { cursor: pointer; background: transparent; transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+.picker .pill[aria-pressed='true'] { background: var(--burgundy); color: var(--ivory-2); border-color: var(--burgundy); }
+
+/* Breadcrumbs */
+.crumbs { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; font-size: var(--step--1); letter-spacing: 0.08em; color: var(--ink-mute); }
+.crumbs li + li::before { content: '/'; margin-right: 8px; color: var(--gold); }
+.crumbs a:hover { color: var(--burgundy); }
+.crumbs [aria-current='page'] { color: var(--ink); }
+
+/* Explorer controls row */
+.explorer__controls { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.explorer__controls .btn { padding: 0.7em 1.2em; }
+.explorer__stage { cursor: default; }
+.explorer__stage[tabindex] { outline-offset: 4px; }
+.explorer__img { transform-origin: center; }
+.explorer__img.is-zoom { cursor: crosshair; }
+
+/* Legal copy */
+.legal p + p { margin-top: 1.1rem; }
+
+@media (max-width: 1024px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .cards { grid-template-columns: 1fr; }
+  .editorial-grid .editorial-card { min-height: 280px; }
+  .craft__stats { gap: 22px; }
+}
