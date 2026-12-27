@@ -14,6 +14,7 @@ import {
   type ViewKind,
 } from '../src/data/catalog';
 import type { ExplorerProduct, FoConfig } from '../src/ui/config';
+import { IMAGES, imageSources } from '../src/data/asset-manifest';
 
 // ---------- helpers ----------
 export const esc = (s: string): string =>
@@ -66,6 +67,20 @@ export const siteConfig = (): FoConfig => ({
   instagramHandle: `@${SITE.contact.instagramHandle}`,
   products: PRODUCTS.map(explorerProduct),
 });
+
+/** <picture> from the asset manifest: AVIF + WebP + fallback, with explicit size. */
+export function pictureTag(id: string, opts: { sizes?: string; cls?: string; eager?: boolean; media?: string } = {}): string {
+  const a = IMAGES[id];
+  if (!a) throw new Error(`Unknown image asset: ${id}`);
+  const src = imageSources(id);
+  const loading = opts.eager ? 'eager' : 'lazy';
+  const prio = opts.eager ? ' fetchpriority="high"' : '';
+  const srcs = src.avif
+    ? `<source type="image/avif" srcset="${src.avif}"${opts.sizes ? ` sizes="${opts.sizes}"` : ''}>`
+    : '';
+  const webp = `<source type="image/webp" srcset="${src.webp}"${opts.sizes ? ` sizes="${opts.sizes}"` : ''}>`;
+  return `<picture${opts.cls ? ` class="${opts.cls}"` : ''}>${srcs}${webp}<img src="${src.fallback}" alt="${esc(a.alt)}" width="${a.width}" height="${a.height}" loading="${loading}" decoding="async"${prio}></picture>`;
+}
 
 // ---------- layout ----------
 export interface PageMeta {
@@ -263,10 +278,19 @@ export function productCard(p: Product): string {
 </article>`;
 }
 
+/** Manifest-driven collection banner; falls back to the labelled sample frame. */
+export function collectionMedia(c: Collection): string {
+  const id = `collection-${c.id}`;
+  if (IMAGES[id]?.status === 'available') {
+    return pictureTag(id, { sizes: '(max-width: 720px) 100vw, 60vw' });
+  }
+  return `<img src="${collectionImg(c.id)}" alt="${esc(c.name)} — sample frame; banner pending generation" width="1000" height="688" loading="lazy" decoding="async">`;
+}
+
 export function collectionCard(c: Collection, idx: number): string {
   return `<article class="coll-card" data-reveal>
   <a href="${collectionUrl(c.id)}" class="coll-card__link-block" aria-labelledby="coll-${c.id}">
-    <div class="coll-card__media"><img src="${collectionImg(c.id)}" alt="${esc(c.name)} — sample frame; photograph pending" width="1000" height="688" loading="lazy" decoding="async"></div>
+    <div class="coll-card__media">${collectionMedia(c)}</div>
     <div class="coll-card__body">
       <p class="coll-card__count">${String(idx + 1).padStart(2, '0')} · ${esc(c.countLabel)}</p>
       <h3 class="coll-card__title" id="coll-${c.id}">${esc(c.name)}</h3>

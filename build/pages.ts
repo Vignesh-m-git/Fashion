@@ -4,9 +4,12 @@
  * client counts or delivery promises). Business owners should review all copy.
  */
 import { SITE } from '../src/data/site';
+import { IMAGES, imageSources } from '../src/data/asset-manifest';
 import { CATALOG_IS_PLACEHOLDER, COLLECTIONS, PRODUCTS, getCollection, getProductsByCollection, type Product } from '../src/data/catalog';
 import {
   VIEW_LABEL,
+  pictureTag,
+  collectionMedia,
   collectionCard,
   collectionImg,
   collectionUrl,
@@ -69,6 +72,19 @@ const ENQUIRY_FORM = `
   <p class="lede">The atelier will reply with availability, final pricing and next steps. Nothing is confirmed until you hear from us.</p>
 </div>`;
 
+/** One <picture>: portrait source below 721px, landscape above; eager + high priority (LCP). */
+function heroPicture(): string {
+  const d = imageSources('hero-desktop');
+  const m = imageSources('hero-mobile');
+  return `<picture class="hero__photo">
+    <source type="image/avif" media="(max-width: 720px)" srcset="${m.avif}">
+    <source type="image/webp" media="(max-width: 720px)" srcset="${m.webp}">
+    <source type="image/avif" media="(min-width: 721px)" srcset="${d.avif}">
+    <source type="image/webp" media="(min-width: 721px)" srcset="${d.webp}">
+    <img src="${d.fallback}" alt="${esc(IMAGES['hero-desktop']!.alt)}" width="1280" height="720" fetchpriority="high" decoding="async">
+  </picture>`;
+}
+
 export function renderIndex(): string {
   const featured = PRODUCTS.find((p) => p.id === 'royal-maghizham-bridal') ?? PRODUCTS[0]!;
   const bridal = PRODUCTS.filter((p) => p.collectionId === 'bridal');
@@ -94,6 +110,7 @@ export function renderIndex(): string {
 <section class="hero" id="top" aria-labelledby="hero-title">
   <canvas class="hero__canvas" aria-hidden="true"></canvas>
   <div class="hero__fallback" aria-hidden="true"></div>
+  ${heroPicture()}
   <div class="hero__scrim" aria-hidden="true"></div>
   <div class="hero__content">
     <p class="eyebrow hero__eyebrow">Bridal &amp; Designer Blouse Atelier</p>
@@ -122,8 +139,8 @@ export function renderIndex(): string {
   <div class="container">
     <div class="story__grid">
       <figure class="story__media" data-reveal>
-        <img src="${productImg('kanchi-mahal-bridal', 'front')}" alt="Kanchi Mahal bridal blouse — sample frame; atelier photograph pending" width="1000" height="1250" loading="lazy" decoding="async">
-        <figcaption>Sample frame · photograph pending</figcaption>
+        ${pictureTag('editorial-bride-back', { sizes: '(max-width: 1024px) 100vw, 50vw' })}
+        <figcaption>Demonstration model · generated image</figcaption>
       </figure>
       <div data-reveal>
         <p class="eyebrow">The atelier</p>
@@ -266,8 +283,8 @@ export function renderCollection(id: (typeof COLLECTIONS)[number]['id']): string
         <div class="explorer__actions"><a class="btn" href="/#enquire">Enquire about ${esc(c.name.replace(' Collection', ''))} pieces</a></div>
       </div>
       <figure class="story__media" data-reveal>
-        <img src="${collectionImg(id)}" alt="${esc(c.name)} — sample frame; photograph pending" width="1000" height="1250" decoding="async">
-        <figcaption>Sample frame · photograph pending</figcaption>
+        ${collectionMedia(c)}
+        <figcaption>${IMAGES[`collection-${id}`]?.status === 'available' ? 'Demonstration · generated image' : 'Sample frame · banner pending'}</figcaption>
       </figure>
     </div>
   </div>

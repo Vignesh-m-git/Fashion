@@ -113,7 +113,19 @@ body.menu-open .nav__toggle span::after { transform: translate(-50%, 0) rotate(-
   height: 100%;
   z-index: -2;
 }
+.hero__photo {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+}
+.hero__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
 .hero__fallback {
+  z-index: -4 !important;
   background:
     radial-gradient(120% 90% at 30% 20%, rgba(201, 162, 75, 0.22), transparent 55%),
     radial-gradient(120% 90% at 80% 80%, rgba(110, 26, 40, 0.6), transparent 60%),
@@ -227,7 +239,9 @@ body.webgl-ready .hero__canvas { opacity: 1; }
   box-shadow: var(--shadow);
 }
 .story__media img,
-.story__media svg { width: 100%; height: 100%; object-fit: cover; }
+.story__media svg,
+.story__media picture,
+.story__media picture img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .story__media figcaption {
   position: absolute;
   left: 18px; bottom: 16px;
@@ -555,7 +569,11 @@ body.webgl-ready .hero__canvas { opacity: 1; }
 .editorial-card--sm { grid-column: span 4; }
 
 /* ---------------- ENQUIRY (07) ---------------- */
-.enquire { background: linear-gradient(180deg, var(--ivory), var(--ivory-2)); }
+.enquire {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--ivory) 92%, transparent), color-mix(in srgb, var(--ivory-2) 96%, transparent)),
+    url('/images/backgrounds/ivory-paper-1280x720.webp') center / cover no-repeat;
+}
 .enquire__grid {
   display: grid;
   grid-template-columns: 0.85fr 1.15fr;

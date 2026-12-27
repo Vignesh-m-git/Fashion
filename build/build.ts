@@ -33,6 +33,7 @@ const bundleOptions = (dev: boolean): esbuild.BuildOptions => ({
   metafile: true,
   logLevel: 'warning',
   legalComments: 'none',
+  external: ['/images/*'],
   define: { 'process.env.NODE_ENV': dev ? '"development"' : '"production"' },
 });
 
@@ -104,7 +105,7 @@ const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml', '.glb': 'model/gltf-binary', '.json': 'application/json', '.wasm': 'application/wasm',
   '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.map': 'application/json', '.png': 'image/png',
-  '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon',
+  '.jpg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.ico': 'image/x-icon',
 };
 
 function serve(port: number, label: string) {

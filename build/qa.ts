@@ -61,8 +61,10 @@ for (const file of pages) {
   }
 
   // Internal references (href/src) resolve to dist files or in-page anchors
-  for (const m of html.matchAll(/\b(?:href|src)="([^"#]*)(#[^"]*)?"/g)) {
-    const ref = m[1]!.split('?')[0]!;
+  const refs = [...html.matchAll(/\b(?:href|src)="([^"#]*)(#[^"]*)?"/g)].map((m) => m[1]!);
+  for (const m of html.matchAll(/\bsrcset="([^"]*)"/g)) refs.push(...m[1]!.split(',').map((x) => x.trim().split(' ')[0]!));
+  for (const ref0 of refs) {
+    const ref = ref0.split('?')[0]!;
     if (!ref || /^(https?:|mailto:|tel:|data:|javascript:)/.test(ref)) continue;
     if (ref.startsWith('//')) continue;
     const target = ref.startsWith('/') ? join(DIST, ref) : join(DIST, rel, '..', ref);
