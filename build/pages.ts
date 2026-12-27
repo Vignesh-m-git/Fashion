@@ -19,6 +19,8 @@ import {
   layout,
   productCard,
   productImg,
+  frontSrc,
+  frontAlt,
   productUrl,
   priceLabel,
   VIEWS,
@@ -216,19 +218,19 @@ export function renderIndex(): string {
     </header>
     <div class="editorial-grid">
       <a class="editorial-card editorial-card--lg" href="${productUrl(featured.id)}" data-reveal>
-        <img src="${productImg(featured.id, 'front')}" alt="${esc(featured.name)} — sample frame; photograph pending" width="1000" height="1250" loading="lazy" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+        <img src="${frontSrc(featured.id)}" alt="${esc(frontAlt(featured.id))}" width="1000" height="1250" loading="lazy" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
         <span>${esc(featured.name)} <small style="display:block;font-family:var(--ff-sans);font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--burgundy)">${esc(priceLabel(featured))}</small></span>
       </a>
       <a class="editorial-card editorial-card--md" href="${productUrl(editorialPicks[0]!.id)}" data-reveal>
-        <img src="${productImg(editorialPicks[0]!.id, 'front')}" alt="${esc(editorialPicks[0]!.name)} — sample frame; photograph pending" width="1000" height="1250" loading="lazy" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+        <img src="${frontSrc(editorialPicks[0]!.id)}" alt="${esc(frontAlt(editorialPicks[0]!.id))}" width="1000" height="1250" loading="lazy" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
         <span>${esc(editorialPicks[0]!.name)}</span>
       </a>
       <a class="editorial-card editorial-card--sm" href="${productUrl(editorialPicks[1]!.id)}" data-reveal>
-        <img src="${productImg(editorialPicks[1]!.id, 'front')}" alt="${esc(editorialPicks[1]!.name)} — sample frame; photograph pending" width="1000" height="1250" loading="lazy" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+        <img src="${frontSrc(editorialPicks[1]!.id)}" alt="${esc(frontAlt(editorialPicks[1]!.id))}" width="1000" height="1250" loading="lazy" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
         <span>${esc(editorialPicks[1]!.name)}</span>
       </a>
       <a class="editorial-card editorial-card--sm" href="${productUrl(editorialPicks[2]!.id)}" data-reveal>
-        <img src="${productImg(editorialPicks[2]!.id, 'front')}" alt="${esc(editorialPicks[2]!.name)} — sample frame; photograph pending" width="1000" height="1250" loading="lazy" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+        <img src="${frontSrc(editorialPicks[2]!.id)}" alt="${esc(frontAlt(editorialPicks[2]!.id))}" width="1000" height="1250" loading="lazy" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
         <span>${esc(editorialPicks[2]!.name)}</span>
       </a>
     </div>

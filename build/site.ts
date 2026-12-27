@@ -52,7 +52,7 @@ export function explorerProduct(p: Product): ExplorerProduct {
     priceLabel: priceLabel(p),
     description: p.description,
     specs: { neck: p.specs.neck, sleeve: p.specs.sleeve, work: p.specs.work, fabric: p.specs.fabric },
-    views,
+    views: { ...views, front: { src: frontSrc(p.id), alt: frontAlt(p.id) } },
     customizable: p.customizable,
   };
 }
@@ -80,6 +80,23 @@ export function pictureTag(id: string, opts: { sizes?: string; cls?: string; eag
     : '';
   const webp = `<source type="image/webp" srcset="${src.webp}"${opts.sizes ? ` sizes="${opts.sizes}"` : ''}>`;
   return `<picture${opts.cls ? ` class="${opts.cls}"` : ''}>${srcs}${webp}<img src="${src.fallback}" alt="${esc(a.alt)}" width="${a.width}" height="${a.height}" loading="${loading}" decoding="async"${prio}></picture>`;
+}
+
+/** Front-view source: delivered WebP when generated, otherwise the labelled SVG sample frame. */
+export function frontSrc(id: string): string {
+  const a = IMAGES[`product-${id}-front`];
+  return a?.status === 'available' && a.base ? `${a.base}.webp` : productImg(id, 'front');
+}
+export function frontAlt(id: string): string {
+  const a = IMAGES[`product-${id}-front`];
+  if (a) return a.alt;
+  const p = PRODUCTS.find((x) => x.id === id);
+  return `${p?.name ?? id} — front view (sample frame; photograph pending)`;
+}
+export function frontPicture(id: string, sizes = '(max-width: 720px) 100vw, 33vw'): string {
+  const a = IMAGES[`product-${id}-front`];
+  if (a?.status === 'available') return pictureTag(`product-${id}-front`, { sizes });
+  return `<img src="${productImg(id, 'front')}" alt="${esc(frontAlt(id))}" width="1000" height="1250" loading="lazy" decoding="async">`;
 }
 
 // ---------- layout ----------
@@ -268,7 +285,7 @@ export function explorerMarkup(p: Product, opts: { picker: boolean; updateUrl: b
 export function productCard(p: Product): string {
   return `<article class="card" data-reveal>
   <a class="card__link" href="${productUrl(p.id)}">
-    <div class="card__media"><img src="${productImg(p.id, 'front')}" alt="${esc(p.name)} — front view (sample frame; photograph pending)" width="1000" height="1250" loading="lazy" decoding="async"></div>
+    <div class="card__media">${frontPicture(p.id)}</div>
     <div class="card__body">
       <span class="eyebrow card__eyebrow">${esc(p.category)}</span>
       <h3 class="card__title">${esc(p.name)}</h3>

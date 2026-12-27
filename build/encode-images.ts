@@ -25,6 +25,16 @@ export const MAP: Record<string, string> = {
   'backgrounds/ivory-paper.jpg': 'backgrounds/ivory-paper-1280x720',
   'collections/bridal.jpg': 'collections/bridal-1280x800',
   'collections/aari.jpg': 'collections/aari-1280x800',
+  'collections/traditional.jpg': 'collections/traditional-1280x800',
+  'collections/designer.jpg': 'collections/designer-1280x800',
+  'collections/custom.jpg': 'collections/custom-1280x800',
+  'products/bridal/royal-maghizham-bridal-front.jpg': 'products/bridal/royal-maghizham-bridal-front-912x1136',
+  'products/bridal/kanchi-mahal-bridal-front.jpg': 'products/bridal/kanchi-mahal-bridal-front-912x1136',
+  'products/aari/malli-aari-front.jpg': 'products/aari/malli-aari-front-912x1136',
+  'products/aari/mayil-aari-front.jpg': 'products/aari/mayil-aari-front-912x1136',
+  'products/traditional/temple-thread-traditional-front.jpg': 'products/traditional/temple-thread-traditional-front-912x1136',
+  'products/traditional/kundan-langas-traditional-front.jpg': 'products/traditional/kundan-langas-traditional-front-912x1136',
+  'products/designer/sculpted-arc-designer-front.jpg': 'products/designer/sculpted-arc-designer-front-912x1136',
 };
 
 export interface Encoded {
