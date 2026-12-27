@@ -1,0 +1,5 @@
+/* Fashion Outfits — stylesheet entry (bundled by esbuild → site.css) */
+@import './tokens.css';
+@import './base.css';
+@import './sections.css';
+@import './components.css';

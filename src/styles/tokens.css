@@ -1,0 +1,59 @@
+/* ============================================================
+   Fashion Outfits — Design Tokens
+   Warm ivory canvas · deep burgundy accent · champagne gold
+   ============================================================ */
+:root {
+  /* Surfaces */
+  --ivory: #f7f1e8;
+  --ivory-2: #fbf7f0;
+  --paper: #fcf9f3;
+  --burgundy: #6e1a28;
+  --burgundy-deep: #4a0f1a;
+  --burgundy-soft: #8a2636;
+
+  /* Gold */
+  --gold: #c9a24b;
+  --gold-soft: #e4c988;
+  --gold-deep: #a37e2e;
+
+  /* Ink */
+  --ink: #241c18;
+  --ink-soft: #4a403a;
+  --ink-mute: #6e645a; /* AA on ivory: 5.15:1 */
+
+  /* Lines & shadows */
+  --line: rgba(36, 28, 24, 0.14);
+  --line-soft: rgba(36, 28, 24, 0.07);
+  --shadow: 0 28px 70px -30px rgba(36, 28, 24, 0.4);
+  --shadow-sm: 0 12px 34px -20px rgba(36, 28, 24, 0.45);
+
+  /* Radii */
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 22px;
+  --r-xl: 34px;
+  --r-pill: 999px;
+
+  /* Type */
+  --ff-display: 'Cormorant Garamond', 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --ff-sans: 'Manrope', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Fluid type scale */
+  --step--1: clamp(0.78rem, 0.72rem + 0.28vw, 0.92rem);
+  --step-0: clamp(1rem, 0.95rem + 0.25vw, 1.12rem);
+  --step-1: clamp(1.2rem, 1.04rem + 0.7vw, 1.6rem);
+  --step-2: clamp(1.6rem, 1.28rem + 1.4vw, 2.4rem);
+  --step-3: clamp(2.1rem, 1.5rem + 2.8vw, 3.6rem);
+  --step-4: clamp(2.8rem, 1.8rem + 4.4vw, 5.4rem);
+  --step-5: clamp(3.4rem, 2rem + 6.4vw, 7.8rem);
+
+  /* Layout */
+  --maxw: 1280px;
+  --maxw-narrow: 980px;
+  --gutter: clamp(20px, 5vw, 76px);
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur: 0.7s;
+}
