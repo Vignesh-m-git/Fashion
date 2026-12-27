@@ -35,6 +35,13 @@ export const MAP: Record<string, string> = {
   'products/traditional/temple-thread-traditional-front.jpg': 'products/traditional/temple-thread-traditional-front-912x1136',
   'products/traditional/kundan-langas-traditional-front.jpg': 'products/traditional/kundan-langas-traditional-front-912x1136',
   'products/designer/sculpted-arc-designer-front.jpg': 'products/designer/sculpted-arc-designer-front-912x1136',
+  'products/designer/ribbon-line-designer-front.jpg': 'products/designer/ribbon-line-designer-front-912x1136',
+  'products/custom/made-to-measure-custom-front.jpg': 'products/custom/made-to-measure-custom-front-912x1136',
+  'products/custom/heritage-recreate-custom-front.jpg': 'products/custom/heritage-recreate-custom-front-912x1136',
+  'products/traditional/temple-thread-traditional-back.jpg': 'products/traditional/temple-thread-traditional-back-928x1152',
+  'craft/CRF-01-zari-thread-macro.jpg': 'craft/CRF-01-zari-thread-macro-1280x800',
+  'craft/CRF-02-aari-needle-macro.jpg': 'craft/CRF-02-aari-needle-macro-1280x800',
+  'craft/CRF-03-sequin-bead-macro.jpg': 'craft/CRF-03-sequin-bead-macro-1280x800',
 };
 
 export interface Encoded {
