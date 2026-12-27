@@ -4,7 +4,7 @@
  * zoom toggle, enquiry validation, and WhatsApp-missing Instagram fallback.
  * Requires `npm run build` first (reads dist/index.html).
  */
-import { test, before } from 'node:test';
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -25,6 +25,25 @@ before(() => {
   g.history = dom.window.history;
   g.Event = dom.window.Event;
   g.FormData = dom.window.FormData;
+  // GSAP's ScrollTrigger reads these at import time (explorer uses gsap for the product reveal).
+  // jsdom has no matchMedia; report "no preference" as a desktop browser would.
+  const mm = () => ({ matches: false, media: '', onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false });
+  (dom.window as unknown as { matchMedia: unknown }).matchMedia = mm;
+  g.matchMedia = mm;
+  g.getComputedStyle = dom.window.getComputedStyle.bind(dom.window);
+  g.requestAnimationFrame = dom.window.requestAnimationFrame.bind(dom.window);
+  g.cancelAnimationFrame = dom.window.cancelAnimationFrame.bind(dom.window);
+});
+
+// jsdom's animation frames would keep the test process alive; close the window at the end.
+after(async () => {
+  // GSAP's ticker is a timer loop; stop it so the test process can exit.
+  const { gsap } = await import('../src/motion/scroll');
+  gsap.ticker.sleep();
+  dom.window.close();
+  // jsdom and GSAP keep internal timers that the test runner cannot see; all
+  // results are already reported at this point, so exit explicitly.
+  setImmediate(() => process.exit(0));
 });
 
 test('explorer: picker switches product, tabs switch view, specs update', async () => {

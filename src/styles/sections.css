@@ -761,3 +761,54 @@ dialog.lightbox::backdrop { background: transparent; }
   position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
   font-size: var(--step--1); letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,255,255,0.7);
 }
+
+/* ---------- 3D placements (showroom, explorer form, ornament inspector) ---------- */
+.story__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.2s var(--ease);
+  pointer-events: none;
+}
+.story__canvas.is-live { opacity: 1; }
+
+.explorer__form {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.explorer__form-note {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ink) 78%, transparent);
+  color: var(--ivory);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.materials { margin-top: 2rem; }
+.materials__stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: radial-gradient(120% 120% at 40% 30%, #7a2230, #3a0c14);
+  box-shadow: var(--shadow);
+}
+.materials__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.materials__tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.materials__label {
+  margin-top: 10px;
+  color: var(--gold-soft);
+  font-family: var(--ff-display);
+  font-size: var(--step-1);
+}

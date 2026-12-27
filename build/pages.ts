@@ -142,7 +142,8 @@ export function renderIndex(): string {
     <div class="story__grid">
       <figure class="story__media" data-reveal>
         ${pictureTag('editorial-bride-back', { sizes: '(max-width: 1024px) 100vw, 50vw' })}
-        <figcaption>Demonstration model · generated image</figcaption>
+        <canvas class="story__canvas" aria-hidden="true"></canvas>
+        <figcaption>Demonstration showroom · procedural model and generated image. Scroll to walk through.</figcaption>
       </figure>
       <div data-reveal>
         <p class="eyebrow">The atelier</p>
@@ -201,6 +202,14 @@ export function renderIndex(): string {
       <h2 class="craft__title" id="craft-title">The needle, the thread, the patience.</h2>
       <p class="craft__lead">Scroll to move closer to the cloth. Gold thread catches the light, beads and stones are set by hand, and every neckline is shaped to the body it will sit on.</p>
       <div class="craft__tags">${craftTags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+      <div class="materials" data-materials hidden>
+        <div class="materials__stage"><canvas class="materials__canvas" aria-hidden="true"></canvas></div>
+        <div class="materials__tabs" role="group" aria-label="Stone and bead forms">
+          ${['Purple stone', 'Green stone', 'Glass bead', 'Gold motif'].map((l, i) => `<button type="button" class="pill" data-mat="${i}" aria-pressed="${i === 0}">${l}</button>`).join('')}
+        </div>
+        <p class="materials__label" data-mat-label aria-live="polite">Purple stone</p>
+        <p class="price-note">Procedurally modelled forms that show how stones and beads catch light. They are not catalogue materials.</p>
+      </div>
       <div class="editorial-grid" style="grid-template-columns:repeat(3,1fr);margin-top:2.4rem;gap:14px">
         ${[['detail-gold-thread', 'Gold thread'], ['detail-beadwork', 'Beadwork'], ['detail-stonework', 'Stonework']].map(([f, l]) =>
           `<figure style="margin:0"><img src="${craftImg(f!)}" alt="${esc(l!)} close-up — sample frame; photograph pending" width="600" height="600" loading="lazy" decoding="async" style="border-radius:12px;aspect-ratio:1/1;object-fit:cover;width:100%"><figcaption class="muted" style="font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;margin-top:8px;color:color-mix(in srgb,var(--ivory-2) 70%,transparent)">${esc(l!)}</figcaption></figure>`).join('')}

@@ -248,7 +248,9 @@ export function explorerMarkup(p: Product, opts: { picker: boolean; updateUrl: b
       </div>`
     : '';
   const tabs = VIEWS.map((v) =>
-    `<button type="button" role="tab" class="view-tab" data-view="${v}" aria-selected="${v === 'front'}" tabindex="${v === 'front' ? 0 : -1}" aria-controls="ex-img">${VIEW_LABEL[v]}</button>`).join('');
+    `<button type="button" role="tab" class="view-tab" data-view="${v}" aria-selected="${v === 'front'}" tabindex="${v === 'front' ? 0 : -1}" aria-controls="ex-img">${VIEW_LABEL[v]}</button>`).join('')
+    // 3D tab: hidden until JS confirms WebGL. The form is a labelled demonstration model.
+    + `<button type="button" role="tab" class="view-tab" data-view="3d" aria-selected="false" tabindex="-1" aria-controls="ex-form" hidden>3D form</button>`;
   const f = ep.views.front;
   return `<div class="explorer" data-explorer data-initial="${esc(p.id)}" data-update-url="${opts.updateUrl}">
   <script class="explorer-data" type="application/json">${data}</script>
@@ -256,7 +258,9 @@ export function explorerMarkup(p: Product, opts: { picker: boolean; updateUrl: b
     <div class="explorer__stage" data-ex="stage" tabindex="0" aria-label="Design image. Press Z to zoom.">
       <div class="explorer__views" data-ex="tabs" role="tablist" aria-label="Garment view">${tabs}</div>
       <img id="ex-img" class="explorer__img is-active" data-ex="img" src="${esc(f.src)}" alt="${esc(f.alt)}" width="1000" height="1250" decoding="async">
-      <span class="explorer__zoomhint" aria-hidden="true">Hover to inspect</span>
+      <canvas id="ex-form" class="explorer__form" data-ex="form-canvas" hidden aria-label="Rotating 3D demonstration form"></canvas>
+      <p class="explorer__form-note" data-ex="form-note" hidden>Demonstration form, procedurally modelled to show how a blouse sits on the body. It is not a photograph or a catalogue design.</p>
+      <span class="explorer__zoomhint" data-ex="zoomhint" aria-hidden="true">Hover to inspect</span>
     </div>
     <div class="explorer__controls">
       <button type="button" class="btn btn--ghost" data-ex="zoom" aria-pressed="false">Zoom in</button>

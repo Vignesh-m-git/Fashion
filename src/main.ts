@@ -14,10 +14,13 @@ import { playIntro, type IntroHandle } from './motion/intro';
 import { initNav } from './ui/nav';
 import { initReveals } from './ui/reveal';
 import { initExplorer } from './ui/explorer';
+import { initMaterials } from './ui/materials';
+import { initEmbroideryReveal } from './motion/embroideryReveal';
 import { initEnquiry } from './ui/enquiry';
 import { readConfig } from './ui/config';
 import type { HeroHandle } from './three/heroScene';
 import type { CraftHandle } from './three/craftScene';
+import type { ShowroomHandle } from './three/showroomScene';
 
 const caps = detectCapabilities();
 const cfg = readConfig();
@@ -32,7 +35,11 @@ initScroll();
 initNav();
 initReveals();
 initEnquiry(cfg);
-document.querySelectorAll<HTMLElement>('[data-explorer]').forEach((el) => initExplorer(el, cfg));
+const explorerCtx = { webgl: caps.webgl, maxDpr: caps.maxDpr, reducedMotion: reduced };
+document.querySelectorAll<HTMLElement>('[data-explorer]').forEach((el) => initExplorer(el, cfg, explorerCtx));
+document.querySelectorAll<HTMLElement>('[data-materials]').forEach((el) =>
+  initMaterials(el, { ...explorerCtx, lowTier: caps.tier === 'low' }),
+);
 
 // ---------- Section 01: intro + hero scene ----------
 const hero = document.querySelector<HTMLElement>('#top');
@@ -94,11 +101,36 @@ if (hero) {
   }
 }
 
+// ---------- Section 02: showroom walk-through (lazy, scroll-scrubbed) ----------
+const story = document.querySelector<HTMLElement>('#story');
+const storyCanvas = story?.querySelector<HTMLCanvasElement>('.story__canvas');
+if (story && storyCanvas && caps.webgl && caps.tier !== 'low') {
+  let showroom: ShowroomHandle | null = null;
+  onIntersect(story, () => {
+    import('./three/showroomScene')
+      .then(({ mountShowroomScene }) =>
+        mountShowroomScene(storyCanvas, story, {
+          maxDpr: caps.maxDpr,
+          modelUrl: '/models/fashion-showroom.glb',
+          decoderPath: '/draco/gltf/',
+          reducedMotion: reduced,
+        }),
+      )
+      .then((h) => {
+        showroom = h;
+        storyCanvas.classList.add('is-live');
+      })
+      .catch(() => storyCanvas.classList.remove('is-live'));
+  }, { rootMargin: '300px' });
+  window.addEventListener('pagehide', () => showroom?.dispose(), { once: true });
+}
+
 // ---------- Section 05: craftsmanship scene (lazy, on approach) ----------
 const craft = document.querySelector<HTMLElement>('#craft');
 const craftCanvas = craft?.querySelector<HTMLCanvasElement>('.craft__canvas');
 if (craft && craftCanvas && caps.webgl && caps.tier !== 'low') {
   let handle: CraftHandle | null = null;
+  let stopReveal: (() => void) | null = null;
   onIntersect(craft, () => {
     import('./three/craftScene')
       .then(({ mountCraftScene }) =>
@@ -113,11 +145,15 @@ if (craft && craftCanvas && caps.webgl && caps.tier !== 'low') {
       .then((h) => {
         handle = h;
         craftCanvas.classList.add('is-live');
+        stopReveal = initEmbroideryReveal(craft, craftCanvas, craft.querySelector<HTMLElement>('.craft__photo'), reduced);
       })
       .catch(() => {
         craftCanvas.classList.remove('is-live');
       });
   }, { rootMargin: '300px' });
-  window.addEventListener('pagehide', () => handle?.dispose(), { once: true });
+  window.addEventListener('pagehide', () => {
+    handle?.dispose();
+    stopReveal?.();
+  }, { once: true });
 }
 

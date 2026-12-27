@@ -4,21 +4,35 @@
  * Progressive enhancement: the server-rendered HTML already contains the first
  * product's name, specs, price and image. This module adds:
  *   - product picker (switch designs without navigation)
- *   - view tabs: front / back / sleeve / detail
+ *   - view tabs: front / back / sleeve / detail, plus a 3D form tab
  *   - pointer zoom (2.2×) and an embroidery-inspection mode on the detail view
  *   - full-screen gallery in a native <dialog> (focus-trapped, Esc to close)
  *   - WhatsApp enquiry CTA prefilled with the selected design
+ *   - a short entrance animation when the design or view changes
  *
  * Images are ALWAYS the supplied product photography (or clearly-labelled
- * sample frames until the atelier provides photos). Nothing is generated here.
+ * sample frames until the atelier provides photos). The 3D tab shows a generic
+ * demonstration form, labelled as such; it never depicts a catalogue design.
+ * The 3D viewer is created only when its tab is opened and disposed when the
+ * user leaves it, so no WebGL context or render loop is kept alive.
  */
 import { buildEnquiryMessage, buildWhatsAppLink } from '../lib/whatsapp';
+import { prefersReducedMotion } from '../lib/reducedMotion';
+import { gsap } from '../motion/scroll';
 import type { ExplorerProduct, FoConfig } from './config';
 import type { ViewKind } from '../data/catalog';
+import type { ModelViewerHandle } from '../three/modelViewer';
 
 const VIEWS: ViewKind[] = ['front', 'back', 'sleeve', 'detail'];
+const FORM_VIEW = '3d';
 
-export function initExplorer(root: HTMLElement, cfg: FoConfig): void {
+export interface ExplorerContext {
+  webgl: boolean;
+  maxDpr: number;
+  reducedMotion: boolean;
+}
+
+export function initExplorer(root: HTMLElement, cfg: FoConfig, ctx: ExplorerContext = { webgl: false, maxDpr: 1, reducedMotion: prefersReducedMotion() }): void {
   const dataEl = root.querySelector<HTMLScriptElement>('script.explorer-data');
   const products: ExplorerProduct[] = dataEl?.textContent
     ? (JSON.parse(dataEl.textContent) as ExplorerProduct[])
@@ -36,11 +50,19 @@ export function initExplorer(root: HTMLElement, cfg: FoConfig): void {
   const dlgPrev = dialog?.querySelector<HTMLButtonElement>('[data-ex="prev"]') ?? null;
   const dlgNext = dialog?.querySelector<HTMLButtonElement>('[data-ex="next"]') ?? null;
   const dlgClose = dialog?.querySelector<HTMLButtonElement>('[data-ex="close"]') ?? null;
+  const formCanvas = root.querySelector<HTMLCanvasElement>('[data-ex="form-canvas"]');
+  const formNote = root.querySelector<HTMLElement>('[data-ex="form-note"]');
+  const formTab = tabs?.querySelector<HTMLButtonElement>(`[data-view="${FORM_VIEW}"]`) ?? null;
 
-  let current = products.findIndex((p) => p.id === root.dataset.initial) ;
+  let current = products.findIndex((p) => p.id === root.dataset.initial);
   if (current < 0) current = 0;
-  let view: ViewKind = 'front';
+  let view: ViewKind | typeof FORM_VIEW = 'front';
   let zoomOn = false;
+  let formHandle: ModelViewerHandle | null = null;
+  let formToken = 0;
+
+  // The 3D tab is offered only when WebGL works; the server markup hides it.
+  if (formTab && ctx.webgl) formTab.hidden = false;
 
   const product = () => products[current] as ExplorerProduct;
 
@@ -49,7 +71,13 @@ export function initExplorer(root: HTMLElement, cfg: FoConfig): void {
     if (el) el.textContent = text;
   };
 
-  const render = () => {
+  /** Short entrance for a new design or view. Skipped under reduced motion or while zoomed. */
+  const reveal = () => {
+    if (!img || ctx.reducedMotion || zoomOn || img.hidden) return;
+    gsap.fromTo(img, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out', clearProps: 'transform' });
+  };
+
+  const render = (animate = false) => {
     const p = product();
     setText('name', p.name);
     setText('category', `${p.category} · ${p.collectionName}`);
@@ -81,11 +109,19 @@ export function initExplorer(root: HTMLElement, cfg: FoConfig): void {
       t.setAttribute('aria-selected', String(sel));
       t.tabIndex = sel ? 0 : -1;
     });
-    if (img) {
-      const v = p.views[view];
-      img.src = v.src;
-      img.alt = v.alt;
+    const inForm = view === FORM_VIEW;
+    if (img && !inForm) {
+      const v = p.views[view as ViewKind];
+      if (img.getAttribute('src') !== v.src) {
+        img.src = v.src;
+        img.alt = v.alt;
+        if (animate) reveal();
+      }
     }
+    if (fullBtn) fullBtn.hidden = inForm;
+    const hint = root.querySelector<HTMLElement>('[data-ex="zoomhint"]');
+    if (hint) hint.hidden = inForm;
+    if (zoomBtn) zoomBtn.hidden = inForm;
     picker?.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((b) => {
       b.setAttribute('aria-pressed', String(b.dataset.pick === p.id));
     });
@@ -94,29 +130,76 @@ export function initExplorer(root: HTMLElement, cfg: FoConfig): void {
     }
   };
 
+  // ---------- 3D form tab ----------
+  const showForm = async () => {
+    if (!formCanvas || !ctx.webgl) return;
+    const token = ++formToken;
+    if (img) img.hidden = true;
+    formCanvas.hidden = false;
+    if (formNote) formNote.hidden = false;
+    if (!formHandle) {
+      try {
+        const { mountModelViewer } = await import('../three/modelViewer');
+        if (token !== formToken) return; // user left the tab while loading
+        formHandle = await mountModelViewer(formCanvas, {
+          modelUrls: ['/models/bridal-blouse-display.glb'],
+          decoderPath: '/draco/gltf/',
+          maxDpr: ctx.maxDpr,
+          reducedMotion: ctx.reducedMotion,
+          fill: 0.92,
+        });
+      } catch {
+        // Model failed: fall back to the still image, silently.
+        if (token === formToken) hideForm();
+        return;
+      }
+    }
+    await formHandle.setActive(0);
+  };
+
+  const hideForm = () => {
+    formToken++;
+    if (img) img.hidden = false;
+    if (formCanvas) formCanvas.hidden = true;
+    if (formNote) formNote.hidden = true;
+    formHandle?.dispose();
+    formHandle = null;
+  };
+
+  const setView = (next: ViewKind | typeof FORM_VIEW, animate = true) => {
+    const leaving = view === FORM_VIEW && next !== FORM_VIEW;
+    view = next;
+    if (leaving) hideForm();
+    render(animate);
+    if (next === FORM_VIEW) void showForm();
+  };
+
   const selectProduct = (id: string) => {
     const i = products.findIndex((p) => p.id === id);
     if (i < 0) return;
     current = i;
+    if (view === FORM_VIEW) hideForm();
     view = 'front';
-    render();
+    render(true);
   };
 
   tabs?.addEventListener('click', (e) => {
     const t = (e.target as HTMLElement).closest<HTMLButtonElement>('[role="tab"]');
     if (!t?.dataset.view) return;
-    view = t.dataset.view as ViewKind;
-    render();
+    setView(t.dataset.view as ViewKind | typeof FORM_VIEW);
     if (view === 'detail' && !zoomOn) setZoom(true);
     else if (view !== 'detail' && zoomOn) setZoom(false);
   });
   tabs?.addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    const idx = VIEWS.indexOf(view);
-    const next = VIEWS[(idx + (e.key === 'ArrowRight' ? 1 : VIEWS.length - 1)) % VIEWS.length] as ViewKind;
-    view = next;
-    render();
-    tabs.querySelector<HTMLButtonElement>(`[data-view="${next}"]`)?.focus();
+    // Cycle through the visible tabs in DOM order (the 3D tab may be hidden).
+    const visible = Array.from(tabs.querySelectorAll<HTMLButtonElement>('[role="tab"]:not([hidden])'));
+    const idx = visible.findIndex((t) => t.dataset.view === view);
+    const step = e.key === 'ArrowRight' ? 1 : visible.length - 1;
+    const next = visible[(idx + step) % visible.length];
+    if (!next?.dataset.view) return;
+    setView(next.dataset.view as ViewKind | typeof FORM_VIEW);
+    next.focus();
   });
 
   picker?.addEventListener('click', (e) => {
@@ -150,11 +233,11 @@ export function initExplorer(root: HTMLElement, cfg: FoConfig): void {
     if (e.key === 'z' || e.key === 'Z') setZoom(!zoomOn);
   });
 
-  // Full-screen gallery
-  const dlgIndex = () => VIEWS.indexOf(view);
+  // Full-screen gallery (still views only)
+  const dlgIndex = () => VIEWS.indexOf(view as ViewKind);
   const openFull = () => {
-    if (!dialog || !dlgImg) return;
-    const v = product().views[view];
+    if (!dialog || !dlgImg || view === FORM_VIEW) return;
+    const v = product().views[view as ViewKind];
     dlgImg.src = v.src;
     dlgImg.alt = v.alt;
     dialog.showModal?.();
@@ -164,8 +247,8 @@ export function initExplorer(root: HTMLElement, cfg: FoConfig): void {
     view = VIEWS[(dlgIndex() + dir + VIEWS.length) % VIEWS.length] as ViewKind;
     render();
     if (dlgImg) {
-      dlgImg.src = product().views[view].src;
-      dlgImg.alt = product().views[view].alt;
+      dlgImg.src = product().views[view as ViewKind].src;
+      dlgImg.alt = product().views[view as ViewKind].alt;
     }
   };
   fullBtn?.addEventListener('click', openFull);
@@ -179,6 +262,9 @@ export function initExplorer(root: HTMLElement, cfg: FoConfig): void {
     if (e.key === 'ArrowRight') stepFull(1);
     if (e.key === 'ArrowLeft') stepFull(-1);
   });
+
+  // Release the 3D viewer when the page is left.
+  window.addEventListener('pagehide', hideForm, { once: true });
 
   render();
 }
