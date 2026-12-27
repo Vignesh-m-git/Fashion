@@ -1,6 +1,6 @@
 # Static QA report
 
-Generated: 2026-12-27T14:14:18.676Z
+Generated: 2026-12-27T14:25:13.822Z
 Pages checked: 18
 
 | Check | Result | Detail |
