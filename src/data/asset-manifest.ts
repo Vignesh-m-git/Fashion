@@ -291,6 +291,62 @@ export const IMAGES: Record<string, ImageAsset> = {
     base: '/images/editorial/EDT-04-traditional-bridal-still-life-1152x864',
     fallback: '/images/editorial/EDT-04-traditional-bridal-still-life-1152x864.webp', priority: 'low',
   },
+  'product-kanchi-mahal-bridal-back': {
+    id: 'product-kanchi-mahal-bridal-back', kind: 'demonstration', section: 'products',
+    alt: 'Kanchi Mahal Bridal Blouse, back view: demonstration design concept, generated image (not an authentic product photograph)',
+    width: 928, height: 1152, status: 'available',
+    base: '/images/products/bridal/kanchi-mahal-bridal-back-928x1152',
+    fallback: '/images/products/bridal/kanchi-mahal-bridal-back-928x1152.webp', priority: 'low',
+  },
+  'product-mayil-aari-back': {
+    id: 'product-mayil-aari-back', kind: 'demonstration', section: 'products',
+    alt: 'Mayil Aari Blouse, back view: demonstration design concept, generated image (not an authentic product photograph)',
+    width: 928, height: 1152, status: 'available',
+    base: '/images/products/aari/mayil-aari-back-928x1152',
+    fallback: '/images/products/aari/mayil-aari-back-928x1152.webp', priority: 'low',
+  },
+  'product-kundan-langas-traditional-back': {
+    id: 'product-kundan-langas-traditional-back', kind: 'demonstration', section: 'products',
+    alt: 'Kundan Langas Traditional Blouse, back view: demonstration design concept, generated image (not an authentic product photograph)',
+    width: 928, height: 1152, status: 'available',
+    base: '/images/products/traditional/kundan-langas-traditional-back-928x1152',
+    fallback: '/images/products/traditional/kundan-langas-traditional-back-928x1152.webp', priority: 'low',
+  },
+  'product-ribbon-line-designer-back': {
+    id: 'product-ribbon-line-designer-back', kind: 'demonstration', section: 'products',
+    alt: 'Ribbon Line Designer Blouse, back view: demonstration design concept, generated image (not an authentic product photograph)',
+    width: 928, height: 1152, status: 'available',
+    base: '/images/products/designer/ribbon-line-designer-back-928x1152',
+    fallback: '/images/products/designer/ribbon-line-designer-back-928x1152.webp', priority: 'low',
+  },
+  'product-heritage-recreate-custom-back': {
+    id: 'product-heritage-recreate-custom-back', kind: 'demonstration', section: 'products',
+    alt: 'Heritage Recreation, back view: demonstration design concept, generated image (not an authentic product photograph)',
+    width: 928, height: 1152, status: 'available',
+    base: '/images/products/custom/heritage-recreate-custom-back-928x1152',
+    fallback: '/images/products/custom/heritage-recreate-custom-back-928x1152.webp', priority: 'low',
+  },
+  'editorial-edt-03': {
+    id: 'editorial-edt-03', kind: 'photo', section: 'editorial',
+    alt: 'Bridal sleeve with gold zari band, face out of frame (generated editorial photograph)',
+    width: 912, height: 1136, status: 'available',
+    base: '/images/editorial/EDT-03-bridal-sleeve-crop-912x1136',
+    fallback: '/images/editorial/EDT-03-bridal-sleeve-crop-912x1136.webp', priority: 'low',
+  },
+  'editorial-edt-05': {
+    id: 'editorial-edt-05', kind: 'photo', section: 'editorial',
+    alt: 'Bridal blouse over an antique chair with dupatta and jasmine, no people (generated editorial photograph)',
+    width: 1152, height: 864, status: 'available',
+    base: '/images/editorial/EDT-05-bridal-campaign-composition-1152x864',
+    fallback: '/images/editorial/EDT-05-bridal-campaign-composition-1152x864.webp', priority: 'low',
+  },
+  'editorial-edt-06': {
+    id: 'editorial-edt-06', kind: 'photo', section: 'editorial',
+    alt: 'Kundan necklace with pearls above a burgundy embroidered neckline, face out of frame (generated editorial photograph)',
+    width: 912, height: 1136, status: 'available',
+    base: '/images/editorial/EDT-06-bridal-jewellery-detail-912x1136',
+    fallback: '/images/editorial/EDT-06-bridal-jewellery-detail-912x1136.webp', priority: 'low',
+  },
 };
 
 /** Ensures the picture element and CSS reference a real delivered file. */

@@ -53,6 +53,14 @@ export const MAP: Record<string, string> = {
   'craft/CRF-09-sleeve-edge-macro.jpg': 'craft/CRF-09-sleeve-edge-macro-1280x800',
   'editorial/EDT-02-bridal-neckline-crop.jpg': 'editorial/EDT-02-bridal-neckline-crop-912x1136',
   'editorial/EDT-04-traditional-bridal-still-life.jpg': 'editorial/EDT-04-traditional-bridal-still-life-1152x864',
+  'products/bridal/kanchi-mahal-bridal-back.jpg': 'products/bridal/kanchi-mahal-bridal-back-928x1152',
+  'products/aari/mayil-aari-back.jpg': 'products/aari/mayil-aari-back-928x1152',
+  'products/traditional/kundan-langas-traditional-back.jpg': 'products/traditional/kundan-langas-traditional-back-928x1152',
+  'products/designer/ribbon-line-designer-back.jpg': 'products/designer/ribbon-line-designer-back-928x1152',
+  'products/custom/heritage-recreate-custom-back.jpg': 'products/custom/heritage-recreate-custom-back-928x1152',
+  'editorial/EDT-03-bridal-sleeve-crop-v2.jpg': 'editorial/EDT-03-bridal-sleeve-crop-912x1136',
+  'editorial/EDT-05-bridal-campaign-composition.jpg': 'editorial/EDT-05-bridal-campaign-composition-1152x864',
+  'editorial/EDT-06-bridal-jewellery-detail.jpg': 'editorial/EDT-06-bridal-jewellery-detail-912x1136',
 };
 
 export interface Encoded {

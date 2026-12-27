@@ -52,7 +52,7 @@ export function explorerProduct(p: Product): ExplorerProduct {
     priceLabel: priceLabel(p),
     description: p.description,
     specs: { neck: p.specs.neck, sleeve: p.specs.sleeve, work: p.specs.work, fabric: p.specs.fabric },
-    views: { ...views, front: { src: frontSrc(p.id), alt: frontAlt(p.id) } },
+    views: { ...views, front: { src: frontSrc(p.id), alt: frontAlt(p.id) }, back: { src: viewSrc(p.id, 'back'), alt: viewAlt(p.id, 'back') } },
     customizable: p.customizable,
   };
 }
@@ -92,6 +92,17 @@ export function frontAlt(id: string): string {
   if (a) return a.alt;
   const p = PRODUCTS.find((x) => x.id === id);
   return `${p?.name ?? id} — front view (sample frame; photograph pending)`;
+}
+/** Any product view from the manifest when delivered; otherwise the labelled sample frame. */
+export function viewSrc(id: string, view: ViewKind): string {
+  const a = IMAGES[`product-${id}-${view}`];
+  return a?.status === 'available' && a.base ? `${a.base}.webp` : productImg(id, view);
+}
+export function viewAlt(id: string, view: ViewKind): string {
+  const a = IMAGES[`product-${id}-${view}`];
+  if (a) return a.alt;
+  const p = PRODUCTS.find((x) => x.id === id);
+  return `${p?.name ?? id} — ${view} view (sample frame; photograph pending)`;
 }
 export function frontPicture(id: string, sizes = '(max-width: 720px) 100vw, 33vw'): string {
   const a = IMAGES[`product-${id}-front`];

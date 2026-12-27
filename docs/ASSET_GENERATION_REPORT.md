@@ -8,7 +8,7 @@ This report separates what was **produced and verified** from what is **not done
 
 | Category | Required (brief) | Produced | Verified | Notes |
 |---|---:|---:|---:|---|
-| Image masters (generated photographs) | ~73 | 40 unique files generated; 38 encoded | 38 (visual check of each) | 2 held back: EDT-01 (neck edge artefact), EDT-03 (arm/shoulder anatomy unclear) |
+| Image masters (generated photographs) | ~73 | 50 unique files generated; 46 encoded | 46 (visual check of each) | Not encoded: made-to-measure back (mirror-disc motifs do not match its front); EDT-01 (neck edge artefact in two attempts) |
 | 3D models (GLB) | 5 required + reusable ornaments | 8 GLB | 8 pass `verify-models.ts` | Ornaments: 4 files |
 | Texture maps (files) | ~24 | 22 | Loaded in verifier (non-empty) | Normal, base colour, metallic-roughness |
 | Animations | 5 | 2 in assets (silk unfold, blouse turntable) | Keyframe counts verified | Animations 02–04 not built |
@@ -56,9 +56,11 @@ Verification after optimisation: textures per material match the raw files (blou
 
 ## 6. Remaining placeholders (awaiting authentic photographs or further generation)
 
-- Product back views: `kanchi-mahal-bridal`, `mayil-aari`, `kundan-langas-traditional`, `ribbon-line-designer`, `made-to-measure-custom`, `heritage-recreate-custom` (not generated).
+Updated after the latest batch: back views now exist for 11 of 12 products (made-to-measure-custom pending regeneration). Editorial EDT-03, EDT-05 and EDT-06 are delivered; EDT-01 is still held back.
+
+- Product back view: `made-to-measure-custom` (rejected, needs regeneration).
 - Sleeve and detail views for all products (≈30 images planned, none produced).
-- Editorial: EDT-01 and EDT-03 held back (defects); EDT-05 and EDT-06 not produced.
+- Editorial: EDT-01 (bridal back crop) still held back; EDT-02, EDT-03, EDT-04, EDT-05 and EDT-06 delivered.
 - Mobile banners (COL mobile crops) and the hero transition sequence: not produced.
 - All product imagery is demonstration only. Authentic business photographs are still required before anything is published as real inventory.
 - Showroom, blouse display and ornaments: built but not yet placed in pages.
