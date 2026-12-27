@@ -56,7 +56,7 @@ Verification after optimisation: textures per material match the raw files (blou
 
 ## 6. Remaining placeholders (awaiting authentic photographs or further generation)
 
-Updated after the latest batch: back views now exist for 11 of 12 products (made-to-measure-custom pending regeneration). Editorial EDT-03, EDT-05 and EDT-06 are delivered; EDT-01 is still held back.
+Updated after the latest batch: back views now exist for 9 of the 10 catalogue products (made-to-measure-custom pending regeneration). Editorial EDT-03, EDT-05 and EDT-06 are delivered; EDT-01 is still held back.
 
 - Product back view: `made-to-measure-custom` (rejected, needs regeneration).
 - Sleeve and detail views for all products (≈30 images planned, none produced).
