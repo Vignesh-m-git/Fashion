@@ -235,6 +235,62 @@ export const IMAGES: Record<string, ImageAsset> = {
     base: '/images/products/traditional/temple-thread-traditional-back-928x1152',
     fallback: '/images/products/traditional/temple-thread-traditional-back-928x1152.webp', priority: 'low',
   },
+  'craft-crf-04': {
+    id: 'craft-crf-04', kind: 'photo', section: 'craftsmanship',
+    alt: 'Purple decorative stone in an antique gold bezel on burgundy silk (generated macro photograph, illustrative)',
+    width: 1280, height: 800, status: 'available',
+    base: '/images/craft/CRF-04-purple-stone-setting-1280x800',
+    fallback: '/images/craft/CRF-04-purple-stone-setting-1280x800.webp', priority: 'low',
+  },
+  'craft-crf-05': {
+    id: 'craft-crf-05', kind: 'photo', section: 'craftsmanship',
+    alt: 'Green decorative stone in an antique gold bezel on burgundy silk (generated macro photograph, illustrative)',
+    width: 1280, height: 800, status: 'available',
+    base: '/images/craft/CRF-05-green-stone-setting-1280x800',
+    fallback: '/images/craft/CRF-05-green-stone-setting-1280x800.webp', priority: 'low',
+  },
+  'craft-crf-06': {
+    id: 'craft-crf-06', kind: 'photo', section: 'craftsmanship',
+    alt: 'Cluster of transparent glass beads on ivory silk (generated macro photograph, illustrative)',
+    width: 1280, height: 800, status: 'available',
+    base: '/images/craft/CRF-06-glass-bead-cluster-1280x800',
+    fallback: '/images/craft/CRF-06-glass-bead-cluster-1280x800.webp', priority: 'low',
+  },
+  'craft-crf-07': {
+    id: 'craft-crf-07', kind: 'photo', section: 'craftsmanship',
+    alt: 'Close weave of burgundy silk (generated macro photograph, illustrative)',
+    width: 1280, height: 800, status: 'available',
+    base: '/images/craft/CRF-07-silk-weave-macro-1280x800',
+    fallback: '/images/craft/CRF-07-silk-weave-macro-1280x800.webp', priority: 'low',
+  },
+  'craft-crf-08': {
+    id: 'craft-crf-08', kind: 'photo', section: 'craftsmanship',
+    alt: 'Antique gold zari embroidery along a burgundy neckline (generated macro photograph, illustrative)',
+    width: 1280, height: 800, status: 'available',
+    base: '/images/craft/CRF-08-neckline-zari-macro-1280x800',
+    fallback: '/images/craft/CRF-08-neckline-zari-macro-1280x800.webp', priority: 'low',
+  },
+  'craft-crf-09': {
+    id: 'craft-crf-09', kind: 'photo', section: 'craftsmanship',
+    alt: 'Gold embroidery and seed beads on an ivory sleeve hem (generated macro photograph, illustrative)',
+    width: 1280, height: 800, status: 'available',
+    base: '/images/craft/CRF-09-sleeve-edge-macro-1280x800',
+    fallback: '/images/craft/CRF-09-sleeve-edge-macro-1280x800.webp', priority: 'low',
+  },
+  'editorial-edt-02': {
+    id: 'editorial-edt-02', kind: 'photo', section: 'editorial',
+    alt: 'Bridal neckline on a burgundy embroidered blouse, face out of frame (generated editorial photograph)',
+    width: 912, height: 1136, status: 'available',
+    base: '/images/editorial/EDT-02-bridal-neckline-crop-912x1136',
+    fallback: '/images/editorial/EDT-02-bridal-neckline-crop-912x1136.webp', priority: 'low',
+  },
+  'editorial-edt-04': {
+    id: 'editorial-edt-04', kind: 'photo', section: 'editorial',
+    alt: 'Folded burgundy embroidered blouse with jasmine and gold bangles on a carved tray, no people (generated editorial photograph)',
+    width: 1152, height: 864, status: 'available',
+    base: '/images/editorial/EDT-04-traditional-bridal-still-life-1152x864',
+    fallback: '/images/editorial/EDT-04-traditional-bridal-still-life-1152x864.webp', priority: 'low',
+  },
 };
 
 /** Ensures the picture element and CSS reference a real delivered file. */
@@ -246,3 +302,15 @@ export function imageSources(id: string): { avif?: string; webp: string; fallbac
   }
   return { webp: a.fallback, fallback: a.fallback };
 }
+
+/** 3D models (GLB, Draco-compressed). All are DEMONSTRATION assets, not garments. */
+export const MODELS: Record<string, { id: string; path: string; bytes: number; description: string; section: string; animation: string }> = {
+  'model-silk-fabric': { id: 'model-silk-fabric', path: '/models/silk-fabric.glb', bytes: 346040, description: 'Burgundy silk drape with morph-target unfold (demonstration; procedural mesh)', section: 'hero', animation: 'morph unfold (weights, 7 keys)' },
+  'model-embroidered-fabric': { id: 'model-embroidered-fabric', path: '/models/embroidered-fabric.glb', bytes: 154880, description: 'Burgundy silk with gold vine embroidery and purple/green stones (demonstration)', section: 'craftsmanship', animation: 'PBR: base, normal, metallic-roughness' },
+  'model-fashion-showroom': { id: 'model-fashion-showroom', path: '/models/fashion-showroom.glb', bytes: 37276, description: 'Minimal showroom: marble floor, plaster walls, three walnut plinths with velvet tops', section: 'showroom (not yet wired)', animation: 'none' },
+  'model-bridal-blouse-display': { id: 'model-bridal-blouse-display', path: '/models/bridal-blouse-display.glb', bytes: 172756, description: 'Generic dress form with a demonstration blouse shell; turntable rotation', section: 'explorer (not yet wired)', animation: 'turntable (rotation, 5 keys)' },
+  'model-ornament-gem-purple': { id: 'model-ornament-gem-purple', path: '/models/ornaments/gem-purple.glb', bytes: 10260, description: 'Purple cabochon stone (reusable ornament)', section: 'reusable', animation: '' },
+  'model-ornament-gem-green': { id: 'model-ornament-gem-green', path: '/models/ornaments/gem-green.glb', bytes: 10372, description: 'Green cabochon stone (reusable ornament)', section: 'reusable', animation: '' },
+  'model-ornament-bead-transparent': { id: 'model-ornament-bead-transparent', path: '/models/ornaments/bead-transparent.glb', bytes: 4396, description: 'Transparent glass bead (reusable ornament)', section: 'reusable', animation: '' },
+  'model-ornament-gold-motif': { id: 'model-ornament-gold-motif', path: '/models/ornaments/gold-motif.glb', bytes: 26668, description: 'Antique gold zari spiral motif (reusable ornament)', section: 'reusable', animation: '' },
+};

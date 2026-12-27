@@ -98,7 +98,7 @@ add('WhatsApp number not invented', SITE.contact.whatsappNumber === '', SITE.con
 add('Sitemap present', existsSync(join(DIST, 'sitemap.xml')));
 add('robots.txt references sitemap', existsSync(join(DIST, 'robots.txt')) && readFileSync(join(DIST, 'robots.txt'), 'utf8').includes('sitemap.xml'));
 add('Draco decoder copied for DRACOLoader', existsSync(join(DIST, 'draco/gltf/draco_decoder.wasm')));
-add('Optimised GLB shipped', existsSync(join(DIST, 'models/fabric-drape.glb')));
+add('Optimised GLBs shipped (silk, embroidery, showroom, blouse, ornaments)', ['silk-fabric.glb','embroidered-fabric.glb','fashion-showroom.glb','bridal-blouse-display.glb','ornaments/gem-purple.glb','ornaments/gem-green.glb','ornaments/bead-transparent.glb','ornaments/gold-motif.glb'].every((f) => existsSync(join(DIST, 'models', f))));
 
 const bundle = JSON.parse(readFileSync(resolve(ROOT, 'build/.gen/bundle-report.json'), 'utf8')) as { initialGzKb: number; budgetKbGz: number };
 add('Initial JS+CSS within 200 KB gzip budget', bundle.initialGzKb <= bundle.budgetKbGz, `${bundle.initialGzKb} KB gzip`);

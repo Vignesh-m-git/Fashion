@@ -1,107 +1,70 @@
-# Asset Generation Report — status after this pass
+# Asset generation report
 
-Status: **IN PROGRESS. Not complete.** This pass finished the audit, the planning documents, the image encoding pipeline, the asset manifest, and the first set of generated images. Most required assets remain. This report states the counts exactly. It does not claim completion.
+Status date: 2026-12-27. Branch `arena/750ac327-fashion`.
 
-## Why the pass is incomplete
-
-The image generator allows **10 calls per turn**. The first 10 calls succeeded. The remaining 25 calls in the same batch (the other product fronts, collection banners and backgrounds) were rejected with the limit error and were not retried in this turn. Remaining work continues in the next pass.
-
-3D modelling has not started. Blender's Python module (`bpy` 4.2.0) loads in this sandbox after local stub libraries were substituted for missing system X/GL libraries. No cloth simulation, GLB export or model has been produced or verified yet.
+This report separates what was **produced and verified** from what is **not done**. Nothing in the "not done" list has been claimed as complete.
 
 ## 1. Totals
 
-| Category | Required (inventory) | Generated and delivered | Remaining |
-| --- | --- | --- | --- |
-| Hero and background images | 8 (HER-09 not planned) | 7 (HER-01, 02, 03, 04, 06, 07, 08) | 1 (HER-05, bridal blouse editorial, see §5) |
-| Collection banners, desktop | 5 | 2 | 3 |
-| Collection banners, mobile variants | 5 | 0 | 5 |
-| Product demonstration images (10 designs × 4 views) | 40 | 0 (10 fronts were attempted, all rejected at the limit) | 40 |
-| Craftsmanship macros | 9 | 0 | 9 |
-| Editorial images | 6 | 1 (back-view bride; used as EDT-02) | 5 |
-| 3D models (GLB) | 8 | 0 | 8 |
-| Texture materials (PBR sets) | 9 materials | 0 | 9 |
-| Animations | 5 | 0 (planned in code, not built) | 5 |
+| Category | Required (brief) | Produced | Verified | Notes |
+|---|---:|---:|---:|---|
+| Image masters (generated photographs) | ~73 | 40 unique files generated; 38 encoded | 38 (visual check of each) | 2 held back: EDT-01 (neck edge artefact), EDT-03 (arm/shoulder anatomy unclear) |
+| 3D models (GLB) | 5 required + reusable ornaments | 8 GLB | 8 pass `verify-models.ts` | Ornaments: 4 files |
+| Texture maps (files) | ~24 | 22 | Loaded in verifier (non-empty) | Normal, base colour, metallic-roughness |
+| Animations | 5 | 2 in assets (silk unfold, blouse turntable) | Keyframe counts verified | Animations 02–04 not built |
 
-Image files delivered now: **20 files (10 images × AVIF + WebP), 1.19 MB total.**
+## 2. Models generated
 
-## 2. Models and textures
+| Model | Status |
+|---|---|
+| `silk-fabric.glb` | Built. Morph-target unfold (0→1, 7 keys). Wired into the hero with a shader fallback. |
+| `embroidered-fabric.glb` | Built. Wired into the craftsmanship scene (keeps its own materials). |
+| `fashion-showroom.glb` | Built and verified. **Not wired** into any scene. |
+| `bridal-blouse-display.glb` | Built and verified (turntable rotation). **Not wired** into the product explorer. |
+| `ornaments/*.glb` (4) | Built and verified. Reusable; not yet placed in any scene. |
 
-- Models generated: **0 of 8.**
-- Textures generated: **0 of 9 materials.** No `public/textures/` files exist yet.
-- KTX2/Basis: not used. `toktx` (KTX-Software) is not installed and is not reachable from the allowed hosts. Textures will ship as WebP.
+**Method, stated plainly:** Blender's Python module installs from PyPI, but it needs about 15 system libraries (libGL, libXrender and others) that this sandbox cannot install without root. Rendering was never tested. The models are therefore generated procedurally in Node with glTF-Transform's Document API and encoded with sharp. This is a different workflow from the Blender cloth simulation the brief asked for. The silk is a parametric pleat-to-drape morph, not a physics bake.
 
-## 3. Placeholders
+## 3. Optimisation results
 
-**Replaced with real generated files**
-- Hero: the CSS gradient is now a layer behind a real photograph. The photograph is the LCP candidate (`fetchpriority="high"`, eager, AVIF + WebP, portrait source below 721 px and landscape above).
-- Story figure: the Kanchi Mahal SVG is replaced by the bridal back-view photograph (captioned "Demonstration model · generated image").
-- Collection cards and collection page figures: Bridal and Aari use real files.
-- Enquiry section background: ivory paper texture.
+| Step | Result |
+|---|---|
+| Raw → optimised GLB (weld, dedup, Draco) | 1,645.5 KB → 744.8 KB (−55%) on the first run; final total 744.8 KB |
+| `prune()` | **Not used.** It removed valid metallic-roughness texture slots in this glTF-Transform version (verified by probe). Documented in `build/models/optimize-models.ts`. |
+| Texture compression | JPEG/PNG only. KTX2 not possible here. |
+| Image formats | AVIF + WebP, sized to the masters. No upscaling. |
 
-**Still placeholders (labelled SVG sample frames, pending generation)**
-- 40 product explorer views and every product card image.
-- Collections: Traditional, Designer, Custom banners.
-- Craftsmanship detail frames (3 figures) and the craft section's still image.
-- Bridal editorial tiles (4).
-- Story and hero image for the remaining sections where noted in `ASSET_CATALOGUE.md`.
+Verification after optimisation: textures per material match the raw files (blouse 7, showroom 8, gems 2), morph target count preserved (1), both animations preserved, UVs and normals present on every primitive, no NaN values.
 
-Every placeholder still has a valid reference and a labelled "sample frame" alt text. No broken asset references remain (QA: all internal and `srcset` references resolve).
+## 4. Integration status
 
-## 4. Asset file sizes (delivered)
+| Area | Status |
+|---|---|
+| Hero (`src/three/heroScene.ts`) | Loads `silk-fabric.glb`; morph weight is driven by the GSAP `unfold` tween. Falls back to the shader plane if the load fails. **Not checked in a browser.** |
+| Craftsmanship (`src/three/craftScene.ts`) | Loads `embroidered-fabric.glb` (scaled ×3.3, GLB materials kept). **Not checked in a browser.** |
+| Product cards / explorer | Use the manifest for 10 product fronts, 4 back views and 3 detail macros. Pending items keep their labelled SVG sample frame. |
+| Showroom, blouse display, ornaments | Built, not wired. |
+| Disposal | `disposeObject` now disposes every texture slot, not only `map`. |
+| Old sample model | `fabric-drape.glb` and its scripts removed; QA now checks the new GLBs. |
 
-| File group | Largest file | Total |
-| --- | --- | --- |
-| Hero (desktop AVIF/WebP, 1280×720) | 126 KB (aari macro WebP) | 0.36 MB |
-| Mobile hero (720×1280) | 81 KB WebP | 0.13 MB |
-| Editorial (912×1136) | 85 KB WebP | 0.14 MB |
-| Backgrounds (1280×720) | 74 KB WebP | 0.17 MB |
-| Collections (1280×800) | 158 KB WebP (aari) | 0.36 MB |
+## 5. Quality control
 
-Compression: AVIF is 40–60% smaller than WebP at matching dimensions for these images. The `burgundy-cinematic` background is flat, so it compresses to 1.7 KB AVIF.
+- `npm run check`: typecheck, build, unit and smoke tests, static QA — all pass (9/9 QA checks).
+- Model verification: `docs/qa/model-verification-raw.md` and `docs/qa/model-verification-final.md`.
+- Image checks: visual inspection of every master. Held-back items are listed above.
+- **Not done:** headless-browser checks (none available), WebGL rendering checks, mobile rendering, console-error and memory-leak checks in a real browser, Lighthouse/CWV measurement.
 
-## 5. Dimensions: a gap against the brief
+## 6. Remaining placeholders (awaiting authentic photographs or further generation)
 
-The brief asks for hero images at 1920×1080 (desktop) and 1080×1920 (mobile). The generator returned **1280×720 and 720×1280** masters. These were not upscaled, because upscaling adds no real detail. The delivered files keep master size. Re-generating at the higher resolution, or running an approved upscaler, is a follow-up item. The same applies to the editorial master (912×1136 instead of 1200×1500).
+- Product back views: `kanchi-mahal-bridal`, `mayil-aari`, `kundan-langas-traditional`, `ribbon-line-designer`, `made-to-measure-custom`, `heritage-recreate-custom` (not generated).
+- Sleeve and detail views for all products (≈30 images planned, none produced).
+- Editorial: EDT-01 and EDT-03 held back (defects); EDT-05 and EDT-06 not produced.
+- Mobile banners (COL mobile crops) and the hero transition sequence: not produced.
+- All product imagery is demonstration only. Authentic business photographs are still required before anything is published as real inventory.
+- Showroom, blouse display and ornaments: built but not yet placed in pages.
+- Animations 02 (embroidery reveal), 03 (product reveal) and 04 (showroom camera sequence): not built.
+- Product explorer 3D view: not built.
 
-## 6. Optimisation
+## 7. File sizes
 
-- Images: AVIF (quality 50, speed 4) and WebP (quality 80, method 6). Metadata stripped. No upscaling.
-- Responsive `srcset`: not yet. Each delivered image is a single size. Multi-width variants (for example 640/960/1280) are a follow-up.
-- Lazy loading: non-hero images use `loading="lazy"`. The hero uses eager loading and `fetchpriority="high"`.
-
-## 7. Integration status
-
-| Component | Status |
-| --- | --- |
-| Hero (`build/pages.ts` `heroPicture`) | Integrated (desktop/mobile `<picture>`) |
-| Story figure | Integrated |
-| Collection cards and collection pages (Bridal, Aari) | Integrated; other three use manifest fallback |
-| Enquiry background | Integrated (CSS) |
-| Product explorer | Not yet (still SVG) |
-| Craft section (3D scene + detail frames) | Not yet. The scene still loads `fabric-drape.glb`, the abstract stand-in |
-| Hero 3D (`heroScene.ts`) | Not yet. Still the procedural ShaderMaterial plane |
-| Asset manifest (`src/data/asset-manifest.ts`) | Created. Covers the 10 delivered images and the pending collection banners. Other assets to be added as they are produced |
-
-Verification performed: type check passes; build passes (initial JS+CSS 63.0 KB gzip, under the 200 KB budget); QA 9/9 passes including `srcset` references; unit and DOM tests 9/9 pass; AVIF served as `image/avif` after a MIME fix; HTML markup contains 4 `<picture>` elements.
-
-Not performed: visual check of the rendered page in a browser (none available); mobile device check; Core Web Vitals measurement; 3D rendering check.
-
-## 8. Visual QA (generated images)
-
-Checked by inspection of the masters:
-
-| Image | Result |
-| --- | --- |
-| Hero desktop (bride, burgundy blouse, burgundy silk) | Pass: no text, watermark or visible artefacts; garment consistent; hair and hands look natural. Left side negative space available for copy. |
-| Editorial bride, back view | Pass: embroidery consistent with the blouse; back design clear; hands and anatomy correct. |
-| Aari collection banner (embroidered blouse, thread spool, hoop) | Pass: Aari trail embroidery is consistent along the neckline and sleeve; no stray text. Generated: depicts a demonstration design, not a customer product. |
-
-The remaining masters were not inspected in this pass. Visual QA of them is part of the next pass.
-
-## 9. Next steps (in order)
-
-1. Generate the 25 remaining images from the rejected batch, then the 40 product views (fronts first, then back, sleeve and detail using the front as the reference image for consistency), the 9 craft macros, the 5 editorial images, and the 5 mobile banners. Each pass is capped at 10 generations.
-2. Build the 8 GLB models in Blender (cloth-simulated silk, embroidered fabric, showroom, blouse display, four ornaments) and run glTF-Transform inspect/optimize with before/after checks.
-3. Author the 9 PBR texture sets as WebP.
-4. Switch the hero 3D to `silk-fabric.glb` with GSAP-driven morph weights, and the craft section to `embroidered-fabric.glb`.
-5. Re-run `npm run check`, then do a browser-based visual and mobile check.
+See `docs/ASSET_CATALOGUE.md` for every path and size.

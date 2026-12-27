@@ -61,7 +61,13 @@ if (hero) {
     const start = () => {
       import('./three/heroScene')
         .then(({ mountHeroScene }) =>
-          mountHeroScene(canvas, { maxDpr: caps.maxDpr, reducedMotion: reduced, segments: caps.tier === 'low' ? 48 : 128 }),
+          mountHeroScene(canvas, {
+            maxDpr: caps.maxDpr,
+            reducedMotion: reduced,
+            segments: caps.tier === 'low' ? 48 : 128,
+            modelUrl: '/models/silk-fabric.glb',
+            decoderPath: '/draco/gltf/',
+          }),
         )
         .then((handle) => {
           heroHandle = handle;
@@ -98,9 +104,10 @@ if (craft && craftCanvas && caps.webgl && caps.tier !== 'low') {
       .then(({ mountCraftScene }) =>
         mountCraftScene(craftCanvas, craft, {
           maxDpr: caps.maxDpr,
-          modelUrl: '/models/fabric-drape.glb',
+          modelUrl: '/models/embroidered-fabric.glb',
           decoderPath: '/draco/gltf/',
           reducedMotion: reduced,
+          keepModelMaterials: true,
         }),
       )
       .then((h) => {

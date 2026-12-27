@@ -45,6 +45,14 @@ export const MAP: Record<string, string> = {
   'craft/CRF-01-zari-thread-macro.jpg': 'craft/CRF-01-zari-thread-macro-1280x800',
   'craft/CRF-02-aari-needle-macro.jpg': 'craft/CRF-02-aari-needle-macro-1280x800',
   'craft/CRF-03-sequin-bead-macro.jpg': 'craft/CRF-03-sequin-bead-macro-1280x800',
+  'craft/CRF-04-purple-stone-setting.jpg': 'craft/CRF-04-purple-stone-setting-1280x800',
+  'craft/CRF-05-green-stone-setting.jpg': 'craft/CRF-05-green-stone-setting-1280x800',
+  'craft/CRF-06-glass-bead-cluster.jpg': 'craft/CRF-06-glass-bead-cluster-1280x800',
+  'craft/CRF-07-silk-weave-macro.jpg': 'craft/CRF-07-silk-weave-macro-1280x800',
+  'craft/CRF-08-neckline-zari-macro.jpg': 'craft/CRF-08-neckline-zari-macro-1280x800',
+  'craft/CRF-09-sleeve-edge-macro.jpg': 'craft/CRF-09-sleeve-edge-macro-1280x800',
+  'editorial/EDT-02-bridal-neckline-crop.jpg': 'editorial/EDT-02-bridal-neckline-crop-912x1136',
+  'editorial/EDT-04-traditional-bridal-still-life.jpg': 'editorial/EDT-04-traditional-bridal-still-life-1152x864',
 };
 
 export interface Encoded {

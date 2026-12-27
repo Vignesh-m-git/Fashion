@@ -1,6 +1,6 @@
 # Static QA report
 
-Generated: 2026-12-27T14:25:13.822Z
+Generated: 2026-12-27T14:37:01.229Z
 Pages checked: 18
 
 | Check | Result | Detail |
@@ -12,7 +12,7 @@ Pages checked: 18
 | Sitemap present | PASS |  |
 | robots.txt references sitemap | PASS |  |
 | Draco decoder copied for DRACOLoader | PASS |  |
-| Optimised GLB shipped | PASS |  |
+| Optimised GLBs shipped (silk, embroidery, showroom, blouse, ornaments) | PASS |  |
 | Initial JS+CSS within 200 KB gzip budget | PASS | 63 KB gzip |
 
 **9/9 checks passed.**

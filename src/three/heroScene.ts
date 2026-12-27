@@ -10,7 +10,9 @@
  * GSAP quickTo for pointer parallax (see docs/gsap-animation-spec.md).
  */
 import gsap from 'gsap';
-import { PerspectiveCamera, PlaneGeometry, Scene, Mesh, ShaderMaterial, Vector2, type Texture } from 'three';
+import { AmbientLight, DirectionalLight, PerspectiveCamera, PlaneGeometry, Scene, Mesh, ShaderMaterial, Vector2, type Texture } from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { createManagedRenderer, disposeObject, type ManagedRenderer } from './renderer';
 import { createFpsSampler } from '../lib/perf';
 import { createSilkTexture } from './textures';
@@ -89,9 +91,26 @@ void main() {
 }
 `;
 
+/** Load the silk GLB and return its morph-target mesh (the unfold target). */
+async function loadSilkModel(url: string, decoderPath: string): Promise<Mesh> {
+  const draco = new DRACOLoader().setDecoderPath(decoderPath);
+  try {
+    const gltf = await new GLTFLoader().setDRACOLoader(draco).loadAsync(url);
+    const meshes: Mesh[] = [];
+    gltf.scene.traverse((o) => {
+      if ((o as Mesh).isMesh) meshes.push(o as Mesh);
+    });
+    const target = meshes.find((m) => (m.morphTargetInfluences?.length ?? 0) > 0);
+    if (!target) throw new Error('silk model has no morph target');
+    return target;
+  } finally {
+    draco.dispose();
+  }
+}
+
 export async function mountHeroScene(
   canvas: HTMLCanvasElement,
-  opts: { maxDpr: number; reducedMotion: boolean; segments: number },
+  opts: { maxDpr: number; reducedMotion: boolean; segments: number; modelUrl?: string; decoderPath?: string },
 ): Promise<HeroHandle> {
   const scene = new Scene();
   const camera = new PerspectiveCamera(32, 1, 0.1, 100);
@@ -110,9 +129,28 @@ export async function mountHeroScene(
       uMouse: { value: mouse },
     },
   });
-  const geometry = new PlaneGeometry(8.6, 5.2, opts.segments, Math.round(opts.segments * 0.6));
-  const mesh = new Mesh(geometry, material);
-  scene.add(mesh);
+  const shaderGeometry = new PlaneGeometry(8.6, 5.2, opts.segments, Math.round(opts.segments * 0.6));
+  const shaderMesh = new Mesh(shaderGeometry, material);
+
+  // Prefer the silk GLB (morph-target unfold). If it fails to load, keep the shader plane.
+  let modelMesh: Mesh | null = null;
+  if (opts.modelUrl && opts.decoderPath) {
+    try {
+      modelMesh = await loadSilkModel(opts.modelUrl, opts.decoderPath);
+    } catch {
+      modelMesh = null;
+    }
+  }
+  if (modelMesh) {
+    modelMesh.scale.setScalar(2.8); // 3.0 m unfolded width → hero framing used by the shader plane
+    const key = new DirectionalLight(0xfff1dc, 2.2);
+    key.position.set(-3, 4, 5);
+    const rim = new DirectionalLight(0xc9a24b, 0.9);
+    rim.position.set(4, -2, -3);
+    scene.add(modelMesh, new AmbientLight(0xffffff, 0.6), key, rim);
+  } else {
+    scene.add(shaderMesh);
+  }
 
   const mgr: ManagedRenderer = createManagedRenderer({
     canvas,
@@ -154,26 +192,37 @@ export async function mountHeroScene(
     fps.tick(t * 1000);
   });
 
+  // One progress value drives either the morph weight (GLB) or the shader uniform.
+  const progress = { v: 0 };
+  const applyUnfold = (v: number) => {
+    progress.v = v;
+    if (modelMesh?.morphTargetInfluences) modelMesh.morphTargetInfluences[0] = v;
+    else material.uniforms.uUnfold.value = v;
+  };
+  const applyLift = (v: number) => {
+    if (modelMesh) modelMesh.position.set(0, v * 1.4, -v * 2);
+    else material.uniforms.uLift.value = v;
+  };
+
   const unfold = (duration = 3.4) =>
-    gsap.to(material.uniforms.uUnfold, {
-      value: 1,
+    gsap.to(progress, {
+      v: 1,
       duration: opts.reducedMotion ? 0 : duration,
       ease: 'power3.inOut',
+      onUpdate: () => applyUnfold(progress.v),
     });
 
   return {
     unfold,
-    setUnfold(v) {
-      material.uniforms.uUnfold.value = v;
-    },
-    setScrollLift(v) {
-      material.uniforms.uLift.value = v;
-    },
+    setUnfold: applyUnfold,
+    setScrollLift: applyLift,
     dispose() {
       window.removeEventListener('pointermove', onMove);
       ro.disconnect();
       unsub();
       disposeObject(scene);
+      shaderGeometry.dispose();
+      material.dispose();
       map.dispose();
       mgr.dispose();
     },
