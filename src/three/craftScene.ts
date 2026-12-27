@@ -24,7 +24,7 @@ export interface CraftHandle {
 export async function mountCraftScene(
   canvas: HTMLCanvasElement,
   trigger: HTMLElement,
-  opts: { maxDpr: number; modelUrl: string; decoderPath: string; reducedMotion: boolean },
+  opts: { maxDpr: number; modelUrl: string; decoderPath: string; reducedMotion: boolean; keepModelMaterials?: boolean },
 ): Promise<CraftHandle> {
   const scene = new Scene();
   const camera = new PerspectiveCamera(30, 1, 0.1, 50);
@@ -56,12 +56,19 @@ export async function mountCraftScene(
   draco.dispose();
 
   const root: Object3D = gltf.scene;
-  root.traverse((o) => {
-    const m = o as Mesh;
-    if (m.isMesh) {
-      m.material = material;
-    }
-  });
+  if (opts.keepModelMaterials) {
+    // Embroidered model: keep its own PBR maps (gold on burgundy). Scale to the
+    // footprint of the earlier 4 m drape so the scroll framing still fits.
+    root.scale.setScalar(3.3);
+    material.dispose();
+  } else {
+    root.traverse((o) => {
+      const m = o as Mesh;
+      if (m.isMesh) {
+        m.material = material;
+      }
+    });
+  }
   scene.add(root);
 
   const sizeTo = () => {

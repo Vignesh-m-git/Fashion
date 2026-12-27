@@ -5,8 +5,8 @@
   "type": "module",
   "description": "Premium immersive cinematic fashion website for Fashion Outfits \u2014 an Indian bridal & designer blouse atelier.",
   "scripts": {
-    "make-sample": "tsx build/make-sample-asset.ts",
-    "optimize": "tsx build/optimize-assets.ts",
+    "models:build": "tsx build/models/build-models.ts",
+    "models:optimize": "tsx build/models/optimize-models.ts",
     "generate": "tsx build/generate.ts",
     "build": "tsx build/build.ts",
     "dev": "tsx build/build.ts dev",
@@ -15,7 +15,9 @@
     "qa": "tsx build/qa.ts",
     "test": "tsx --test build/unit.test.ts build/smoke.test.ts",
     "check": "npm run typecheck && npm run build && npm run test && npm run qa",
-    "encode-images": "tsx build/encode-images.ts"
+    "encode-images": "tsx build/encode-images.ts",
+    "models:verify": "tsx build/models/verify-models.ts public/models final",
+    "models": "npm run models:build && npm run models:optimize && npm run models:verify"
   },
   "dependencies": {
     "gsap": "^3.12.5",

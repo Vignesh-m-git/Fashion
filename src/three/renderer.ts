@@ -137,18 +137,22 @@ export function createManagedRenderer(opts: RendererOptions): ManagedRenderer {
   };
 }
 
-/** Recursively dispose geometries, materials and textures in a scene graph. */
+/** Recursively dispose geometries, materials and every texture slot in a scene graph. */
 export function disposeObject(root: { traverse(cb: (o: unknown) => void): void }): void {
   root.traverse((obj) => {
     const o = obj as {
       geometry?: { dispose(): void };
-      material?: ({ dispose(): void; map?: { dispose(): void } | null } | { dispose(): void })[] | { dispose(): void; map?: { dispose(): void } | null };
+      material?: { dispose(): void } | ({ dispose(): void })[];
     };
     o.geometry?.dispose();
     const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
     for (const m of mats) {
-      const tex = (m as { map?: { dispose(): void } | null }).map;
-      tex?.dispose();
+      // GLB materials carry normal / roughness / metalness / emissive maps as well as `map`.
+      for (const value of Object.values(m as unknown as Record<string, unknown>)) {
+        if (value && typeof value === 'object' && (value as { isTexture?: boolean }).isTexture) {
+          (value as { dispose(): void }).dispose();
+        }
+      }
       m.dispose();
     }
   });

@@ -46,7 +46,7 @@ test('explorer: picker switches product, tabs switch view, specs update', async 
   const back = root.querySelector<HTMLButtonElement>('[data-view="back"]')!;
   back.click();
   assert.equal(back.getAttribute('aria-selected'), 'true');
-  assert.match(root.querySelector<HTMLImageElement>('[data-ex="img"]')!.src, /malli-aari-back\.svg$/);
+  assert.match(root.querySelector<HTMLImageElement>('[data-ex="img"]')!.src, /malli-aari-back(-\d+x\d+\.webp|\.svg)$/);
 });
 
 test('explorer: detail view enables zoom; zoom button toggles state', async () => {
